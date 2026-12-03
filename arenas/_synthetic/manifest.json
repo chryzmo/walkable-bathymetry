@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "name": "_synthetic",
+  "title": "Synthetic test arena",
+  "center": {
+    "lat": 41.0,
+    "lon": -71.0
+  },
+  "crs": "EPSG:26919",
+  "origin_utm": {
+    "easting": 331792.1148050031,
+    "northing": 4540683.529161357
+  },
+  "size_px": 500,
+  "meters_per_pixel": 2.0,
+  "height_scale": 0.00018817270889638922,
+  "height_offset": -10.331898477524867,
+  "elevation_range_m": {
+    "min": -10.33171030481597,
+    "max": 2.0000000000000018
+  },
+  "tide": {
+    "station_id": "SYNTHETIC",
+    "station_name": "Synthetic (not a real station)",
+    "mllw": -0.5,
+    "msl": 0.0,
+    "mhhw": 0.6,
+    "default": 0.0
+  },
+  "sources": [
+    {
+      "dataset": "Synthetic test terrain",
+      "tiles": [],
+      "retrieved": "2026-12-03"
+    }
+  ],
+  "attribution": "Synthetic test terrain; not real bathymetry."
+}

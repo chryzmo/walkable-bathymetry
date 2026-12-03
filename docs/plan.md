@@ -1,0 +1,86 @@
+# Build plan
+
+How we get from an empty repo to milestone M4.  The milestones themselves are defined in `AGENTS.md`; this file orders the work and records decisions made along the way.
+
+## Phase 0: Setup
+
+- [x] Commit `AGENTS.md` and a `.gitignore`.
+- [x] Install the system tools: `gdal`, `nodejs` and `nodejs-npm` (Fedora 45).
+- [x] Python: use the system Python 3.15.  `rasterio` publishes cp315 wheels.  `requires-python >= 3.12`.
+- [x] Pipeline skeleton: `pyproject.toml` with ruff, mypy (strict) and pytest, and an `arena` CLI whose subcommands are stubs.
+- [x] Viewer skeleton: Vite, TypeScript (strict), Three.js, vitest, ESLint and Prettier.
+- [x] CI: one workflow that lints and tests both halves.
+
+## Phase 1: Data spike (M0) and contract, in parallel
+
+### Track A: data (M0)
+
+- Check NOAA's `noaabathymetry` package by installing it and reading its source.  Do not guess at its API.
+- Fetch the Point Judith Pond tiles and inspect them with `gdalinfo` or QGIS.
+- Record the following in `docs/m0-findings.md`:
+  - the native resolution
+  - the band layout and how `bathy_coverage` behaves
+  - what nodata looks like
+  - the horizontal CRS and the vertical datum
+- Check whether CO-OPS publishes NAVD88 datum offsets for the nearest station.  This decides whether the `--tide-*` override is needed for the pilot.
+- **Exit:** meter-scale coverage is confirmed, or the pilot area is changed.
+
+### Track B: contract
+
+- [x] Write `bundle.py` (reader, writer and validator) from the spec, test-first.  The validator also checks that height and mask agree on nodata.
+- [x] Generate `arenas/_synthetic/` with a script, not by hand (`python -m walkable_bathymetry.synthetic --out ../arenas/_synthetic`).  It contains:
+  - a bowl and a channel
+  - a steep slope
+  - one large and one small nodata hole
+  - a ramp that crosses the tide band
+- The viewer is developed against this bundle until M1 lands.
+
+## Phase 2: Arena builder (M1)
+
+Build the eight build steps from `AGENTS.md` as separate, separately tested modules:
+
+1. Compute the arena square in UTM.
+2. Discover and cache the BlueTopo tiles.
+3. Mosaic.
+4. Reproject and resample.
+5. Crop.
+6. Fill small holes.
+7. Look up the tide station.
+8. Quantize and write the bundle.
+
+Tests use synthetic rasters and recorded fixtures, with no network access.  Then add the `inspect`, `preview` and `index` commands.
+
+**Exit:** `arena build` produces a pilot bundle that passes validation.
+
+## Phase 3: Viewer MVP (M2)
+
+This can start once Track B is done.  Work in this order; each step should be something you can demo.
+
+1. Load the bundle: the manifest, a 16-bit PNG decoder, and the CPU heightfield.
+2. `heightRule.ts`, the generated GLSL, and the test that they agree, including corner-then-triangle interpolation.
+3. The terrain mesh: heights set in the vertex shader, depth coloring and the shelf.
+4. The controller: pointer lock, gravity, maximum slope, step-up and noclip.
+5. The tide slider, the HUD, and the diorama walls (also shader-driven).
+6. Contour lines.
+
+## Phase 4: Polish (M3) and portfolio (M4)
+
+- **M3:** arena picker (cheap, do it first), quality overlay, minimap, exaggeration slider, then detail textures and the lighting pass.
+- **M4:** curate arenas early, since some will be dull or have poor coverage.  Then the GitHub Pages deploy, the README, the hero GIF and the architecture diagram.
+
+## Decisions log
+
+- **2026-12-03.**  Spec clarifications in `AGENTS.md`, made before any bundle existed, so `format_version` stays at 1:
+  - the pixel-to-UTM formula, with `origin_utm` as the geometric center
+  - height and mask must agree on nodata
+  - CPU collision applies the rule at the corners, then interpolates over a fixed SW–NE triangulation
+  - 16-bit PNG decoding in JavaScript
+  - Vite serves `../arenas`; no symlink
+- **2026-12-03.**  Python 3.15 (system) for the pipeline.  Node 22 (Fedora) for the viewer.
+- **2026-12-03.**  More manifest rules made explicit in `AGENTS.md`, still `format_version` 1:
+  - `center` is NAD83 geographic, and `origin_utm` must lie within half a pixel of it once projected
+  - `crs` must be the NAD83 UTM zone containing the center
+  - bounds on `size_px` and the tide levels
+  - `height_scale <= 0.01`
+  - unknown keys are rejected
+- **Open.**  The tide block requires `station_id` and `station_name`.  An arena built with the `--tide-*` override has no station; decide how to record that in M1.

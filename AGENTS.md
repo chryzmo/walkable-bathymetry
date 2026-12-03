@@ -94,7 +94,7 @@ arenas/<name>/
 
 `elevation_m = pixel_value * height_scale + height_offset`
 
-Pixel value `0` is reserved for no data.  Valid data uses 1–65535.  The pipeline chooses `height_scale` and `height_offset` per arena so the full range is used.  Precision should be at least 1 cm for typical arenas.
+Pixel value `0` is reserved for no data.  Valid data uses 1–65535.  The pipeline chooses `height_scale` and `height_offset` per arena so the full range is used.  Precision should be at least 1 cm for typical arenas.  Validation requires `0 < height_scale <= 0.01`, which limits an arena's elevation range to about 655 m.  `elevation_range_m` holds the decoded min and max of the valid pixels exactly.
 
 ### mask.png
 
@@ -134,7 +134,7 @@ Pixel value `0` is reserved for no data.  Valid data uses 1–65535.  The pipeli
 }
 ```
 
-`origin_utm` is the UTM coordinate of the arena **center** (see Grid conventions for how pixels relate to it).  Tide values are in meters relative to NAVD88.  The example values are placeholders, not real data.
+`origin_utm` is the UTM coordinate of the arena **center** (see Grid conventions for how pixels relate to it).  `center` is NAD83 geographic (EPSG:4269), the same datum as the grid, and `origin_utm` must lie within half a pixel of `center` projected into `crs`.  `crs` must be the NAD83 UTM north zone (EPSG:26901–26923) that contains `center`.  `size_px` is between 2 and 1024.  `tide` must satisfy `mllw < mhhw`, `mllw <= msl <= mhhw`, and `mllw <= default <= mhhw`.  `retrieved` is an ISO date.  The manifest has no keys beyond those shown; `bundle.py` rejects unknown keys.  Tide values are in meters relative to NAVD88.  The example values are placeholders, not real data.
 
 `arenas/index.json` lists the available arenas (`name`, `title`, `path`, optional `preview`) for the viewer's picker.
 
