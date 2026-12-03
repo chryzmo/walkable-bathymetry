@@ -27,8 +27,8 @@ How we get from an empty repo to milestone M4.  The milestones themselves are de
 
 ### Track B: contract
 
-- Write `bundle.py` (reader, writer and validator) from the spec, test-first.  The validator also checks that height and mask agree on nodata.
-- Generate `arenas/_synthetic/` with a script, not by hand.  It contains:
+- [x] Write `bundle.py` (reader, writer and validator) from the spec, test-first.  The validator also checks that height and mask agree on nodata.
+- [x] Generate `arenas/_synthetic/` with a script, not by hand (`python -m walkable_bathymetry.synthetic --out ../arenas/_synthetic`).  It contains:
   - a bowl and a channel
   - a steep slope
   - one large and one small nodata hole
@@ -77,3 +77,10 @@ This can start once Track B is done.  Work in this order; each step should be so
   - 16-bit PNG decoding in JavaScript
   - Vite serves `../arenas`; no symlink
 - **2026-12-03.**  Python 3.15 (system) for the pipeline.  Node 22 (Fedora) for the viewer.
+- **2026-12-03.**  More manifest rules made explicit in `AGENTS.md`, still `format_version` 1:
+  - `center` is NAD83 geographic, and `origin_utm` must lie within half a pixel of it once projected
+  - `crs` must be the NAD83 UTM zone containing the center
+  - bounds on `size_px` and the tide levels
+  - `height_scale <= 0.01`
+  - unknown keys are rejected
+- **Open.**  The tide block requires `station_id` and `station_name`.  An arena built with the `--tide-*` override has no station; decide how to record that in M1.
