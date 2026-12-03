@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "walkable-bathymetry"
+version = "0.1.0"
+description = "Build walkable arena bundles from NOAA BlueTopo bathymetry."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy",
+    "rasterio",
+    "pyproj",
+    "shapely",
+    "requests",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "mypy",
+    "ruff",
+    "types-requests",
+]
+
+[project.scripts]
+arena = "walkable_bathymetry.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/walkable_bathymetry"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["rasterio.*", "shapely.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
