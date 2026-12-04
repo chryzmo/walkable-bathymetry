@@ -9,6 +9,7 @@ import { displayHeight } from './terrain/heightRule';
 import { Terrain } from './terrain/mesh';
 import { Hud } from './ui/hud';
 import { TideSlider } from './ui/tideSlider';
+import { ViewControls } from './ui/viewControls';
 
 const ARENAS_ROOT = 'arenas';
 const ARENA_NAME = /^[A-Za-z0-9_-]+$/;
@@ -100,6 +101,13 @@ async function start(): Promise<void> {
     state.tide = tide;
     terrain.setTide(tide);
     physics.settle();
+  });
+  new ViewControls(element('#view'), {
+    onExaggeration: (exaggeration) => {
+      state.exaggeration = exaggeration;
+      terrain.setExaggeration(exaggeration);
+      physics.settle();
+    },
   });
   const hud = new Hud(element('#hud'));
 

@@ -103,6 +103,23 @@ body {
   margin-top: 2px;
 }
 
+#view {
+  top: 12px;
+  right: 12px;
+  width: 220px;
+}
+
+#view label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#view input[type='range'] {
+  width: 100%;
+  margin: 6px 0 2px;
+}
+
 #attribution {
   position: fixed;
   right: 8px;
