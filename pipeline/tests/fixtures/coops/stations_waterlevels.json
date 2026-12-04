@@ -1,0 +1,76 @@
+{
+ "count": 10,
+ "units": null,
+ "stations": [
+  {
+   "id": "8447386",
+   "name": "Fall River",
+   "lat": 41.7043,
+   "lng": -71.1641,
+   "state": "MA"
+  },
+  {
+   "id": "8447636",
+   "name": "New Bedford Harbor",
+   "lat": 41.6212,
+   "lng": -70.9137,
+   "state": "MA"
+  },
+  {
+   "id": "8447930",
+   "name": "Woods Hole",
+   "lat": 41.523613,
+   "lng": -70.67111,
+   "state": "MA"
+  },
+  {
+   "id": "8452660",
+   "name": "Newport",
+   "lat": 41.504333,
+   "lng": -71.32614,
+   "state": "RI"
+  },
+  {
+   "id": "8452944",
+   "name": "Conimicut Light",
+   "lat": 41.7167,
+   "lng": -71.3433,
+   "state": "RI"
+  },
+  {
+   "id": "8454000",
+   "name": "Providence",
+   "lat": 41.807167,
+   "lng": -71.400665,
+   "state": "RI"
+  },
+  {
+   "id": "8461490",
+   "name": "New London",
+   "lat": 41.371666,
+   "lng": -72.09556,
+   "state": "CT"
+  },
+  {
+   "id": "8510560",
+   "name": "Montauk",
+   "lat": 41.048332,
+   "lng": -71.95944,
+   "state": "NY"
+  },
+  {
+   "id": "9410660",
+   "name": "Los Angeles",
+   "lat": 33.72,
+   "lng": -118.272,
+   "state": "CA"
+  },
+  {
+   "id": "9410678",
+   "name": "Long Beach Fire Boat Pier",
+   "lat": 33.7478,
+   "lng": -118.2158,
+   "state": "CA"
+  }
+ ]
+}
