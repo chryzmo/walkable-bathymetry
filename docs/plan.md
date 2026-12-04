@@ -50,7 +50,7 @@ Build the eight build steps from `AGENTS.md` as separate, separately tested modu
 
 Tests use synthetic rasters and recorded fixtures, with no network access.  Then add the `inspect`, `preview` and `index` commands.
 
-**Exit:** `arena build` produces a pilot bundle that passes validation.
+**Exit:** `arena build` produces a pilot bundle that passes validation.  **Done:** `arenas/newport-fort-adams` (250 px at 4 m, 97.9% measured), plus `arenas/index.json`.
 
 ## Phase 3: Viewer MVP (M2)
 
@@ -90,3 +90,9 @@ This can start once Track B is done.  Work in this order; each step should be so
   - The GeoPackage is read with `sqlite3` and `shapely`; no `noaabathymetry` dependency.
   - The arena grid is snapped to the native tile grid.
   - The tide station must be within 25 km by default.
+- **2026-12-03.**  M1 decisions:
+  - The origin tolerance is checked per axis, so grids aligned to the tile grid always validate.
+  - A manual tide override records `station_id: "manual"`.
+  - `index.json` is `{"arenas": [...]}` and leaves out `_` development arenas by default.
+  - Overlapping tiles: the finest resolution wins, then the newest delivery.
+  - Hole filling defaults to 400 m².
