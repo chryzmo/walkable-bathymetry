@@ -35,7 +35,7 @@ How we get from an empty repo to milestone M4.  The milestones themselves are de
   - a ramp that crosses the tide band
 - The viewer is developed against this bundle until M1 lands.
 
-## Phase 2: Arena builder (M1)
+## Phase 2: Arena builder (M1) — done (2026-12-03)
 
 Build the eight build steps from `AGENTS.md` as separate, separately tested modules:
 
@@ -63,10 +63,10 @@ This can start once Track B is done.  Work in this order; each step should be so
 5. The tide slider, the HUD, and the diorama walls (also shader-driven).
 6. Contour lines.
 
-## Phase 4: Polish (M3) and portfolio (M4)
+## Phase 4: Polish (M3) and portfolio (M4) — done (2026-12-04)
 
 - **M3:** arena picker (cheap, do it first), quality overlay, minimap, exaggeration slider, then detail textures and the lighting pass.  All done (2026-12-04).  Detail is procedural (no texture assets) and behind a toggle.  A CI smoke test now renders the viewer in headless Chromium, fails on console errors or a blank canvas, and uploads screenshots.
-- **M4:** curate arenas early, since some will be dull or have poor coverage.  Then the GitHub Pages deploy, the README, the hero GIF and the architecture diagram.
+- **M4:** curate arenas early, since some will be dull or have poor coverage.  Then the GitHub Pages deploy, the README, the hero GIF and the architecture diagram.  Done (2026-12-04): three arenas, a Pages deploy on every merge to `main` (https://chryzmo.github.io/walkable-bathymetry/), and the README with a still hero image in place of the GIF.
 
 ## Decisions log
 
@@ -98,3 +98,5 @@ This can start once Track B is done.  Work in this order; each step should be so
   - Hole filling defaults to 400 m².
 - **2026-12-03.**  Walk speed raised from 1.5 to 5 m/s and sprint from 4 to 15 m/s (fly 20 m/s, fly sprint 60 m/s).  The original diver pace felt far too slow for a 1 km arena.
 - **2026-12-04.**  M4 arenas.  Added Point Judith (Harbor of Refuge), 4 m with breakwaters, which uses the Newport tide station 21.9 km away, and San Pedro Bay (harbor slips), 2 m with dredged slips and channels.  The M0 Long Beach outer-harbor square was dropped: it is almost all flat dredged floor.  Block Island's Great Salt Pond was dropped: it has no CO-OPS station with NAVD88 datums within 25 km, and we would rather not invent a manual tide range.
+- **2026-12-04.**  Lake Anna, VA was requested and checked: no BlueTopo tiles cover it (nearest coverage is the tidal James River, about 40 km east), so it was not added.  See `docs/ideas.md`.
+- **2026-12-04.**  The README hero is a still image, not a GIF.  Under CI's software WebGL, each frame costs a page reload, so a GIF needs a scripted camera path in the viewer first.
