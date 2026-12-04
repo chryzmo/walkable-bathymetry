@@ -101,7 +101,7 @@ Pixel value `0` is reserved for no data.  Valid data uses 1–65535.  The pipeli
 | value | meaning |
 |---|---|
 | 0 | no data (always rendered as shelf) |
-| 1 | measured bottom (BlueTopo `bathy_coverage` true) |
+| 1 | measured bottom (BlueTopo `bathy_coverage` true; note this includes soundings digitized from nautical charts, see `docs/m0-findings.md`) |
 | 2 | interpolated bottom (BlueTopo `bathy_coverage` false, or a small hole filled by the pipeline) |
 
 `height.png` and `mask.png` must agree.  A height of `0` means mask `0`, and mask `0` means a height of `0`.  Validation rejects any bundle where they differ.
@@ -111,8 +111,8 @@ Pixel value `0` is reserved for no data.  Valid data uses 1–65535.  The pipeli
 ```json
 {
   "format_version": 1,
-  "name": "pt-judith-north",
-  "title": "Point Judith Pond (north)",
+  "name": "newport-fort-adams",
+  "title": "Newport (Fort Adams)",
   "center": { "lat": 41.40, "lon": -71.50 },
   "crs": "EPSG:26919",
   "origin_utm": { "easting": 0.0, "northing": 0.0 },
@@ -181,26 +181,26 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-Use Python 3.12 or later.  Prefer `rasterio`, `numpy`, `pyproj`, `shapely`, and `requests` over raw GDAL bindings.  Evaluate NOAA's `noaabathymetry` package for BlueTopo tile discovery and download, but **verify its current API before relying on it**.  Do not guess function names.
+Use Python 3.12 or later.  Prefer `rasterio`, `numpy`, `pyproj`, `shapely`, and `requests` over raw GDAL bindings.  Do not depend on NOAA's `noaabathymetry` package: it requires GDAL's Python bindings and `boto3`, and we need only a small part of it (see `docs/m0-findings.md`).  Read the BlueTopo tile scheme GeoPackage with `sqlite3` and `shapely`, and download over HTTPS with `requests`.  Do not guess field names or URLs; the verified ones are recorded in the M0 findings.
 
 ### CLI
 
 ```bash
-arena build --lat 41.40 --lon -71.50 --size 1000 --name pt-judith-north [--out ../arenas]
-arena inspect ../arenas/pt-judith-north      # print manifest, stats, coverage %
-arena preview ../arenas/pt-judith-north      # write preview.png hillshade
+arena build --lat 41.480 --lon -71.335 --size 1000 --name newport-fort-adams [--out ../arenas]
+arena inspect ../arenas/newport-fort-adams      # print manifest, stats, coverage %
+arena preview ../arenas/newport-fort-adams      # write preview.png hillshade
 arena index ../arenas                        # regenerate index.json
 ```
 
 ### Build steps
 
 1. Compute the arena square in the local UTM zone from the center and size.
-2. Find the BlueTopo tiles that intersect the square.  Download them into a cache (`~/.cache/walkable-bathymetry/` by default, overridable by `WB_CACHE_DIR`).  Never re-download a cached tile.
+2. Find the BlueTopo tiles that intersect the square, using the newest tile scheme GeoPackage.  Skip undelivered tiles (no `GeoTIFF_Link`).  Download each tile's GeoTIFF and its `.aux.xml` RAT into a cache (`~/.cache/walkable-bathymetry/` by default, overridable by `WB_CACHE_DIR`), and verify both against the published SHA256.  Never re-download a cached tile.  The delivery date is part of the file name, so a re-delivered tile is a new file.  Fail loudly if any tile is in a different UTM zone from the arena, or if its CRS is not NAD83 / UTM + NAVD88.
 3. Mosaic the elevation band and the coverage/contributor information needed for the mask.
-4. Reproject to the target UTM CRS and resample to the chosen `meters_per_pixel`.  Use bilinear for elevation and nearest for the mask.  Default to the finest native resolution present, capped so `size_px <= 1024`.
+4. Reproject to the target UTM CRS and resample to the chosen `meters_per_pixel`.  Use bilinear for elevation and nearest for the mask.  Default to the finest native resolution present (usually 4 m; see M0 findings), capped so `size_px <= 1024`.  When the arena uses a native resolution, snap `origin_utm` so the arena grid lines up with the tile grid, which avoids resampling entirely.  The half-pixel origin tolerance in the bundle contract allows this.
 5. Crop to the exact square.
 6. Fill **small** interior nodata holes (configurable maximum area) by interpolation, and mark them as mask `2`.  Leave large nodata regions as mask `0`.
-7. Look up the nearest NOAA CO-OPS tide station with published datums.  Convert MLLW/MSL/MHHW to NAVD88, and record the station.  If no station is within a reasonable distance, fail with a clear error, or use a documented manual override flag (`--tide-mllw/--tide-mhhw`).
+7. Look up the nearest NOAA CO-OPS tide station with published datums.  Convert MLLW/MSL/MHHW to NAVD88, and record the station.  If no station with a published NAVD88 datum is within 25 km (configurable), fail with a clear error, or use a documented manual override flag (`--tide-mllw/--tide-mhhw`).
 8. Quantize, write the bundle, and validate it with `bundle.py` before exiting.
 
 ### Pipeline rules
@@ -266,7 +266,7 @@ npm test           # vitest
 
 ## Milestones
 
-- **M0 — Data spike.**  Fetch BlueTopo for the Point Judith Pond pilot and inspect it in QGIS/`gdalinfo`.  Record the native resolution, nodata patterns, coverage flag behavior, and nearest tide station datums in `docs/m0-findings.md`.  *Done when:* findings are written down, and meter-scale coverage is confirmed or the pilot area is changed.
+- **M0 — Data spike.**  Fetch BlueTopo for the Point Judith Pond pilot and inspect it in QGIS/`gdalinfo`.  Record the native resolution, nodata patterns, coverage flag behavior, and nearest tide station datums in `docs/m0-findings.md`.  *Done when:* findings are written down, and meter-scale coverage is confirmed or the pilot area is changed.  **Done (2026-12-03):** Point Judith Pond had no survey data, so the pilot moved to Newport (Fort Adams), 41.480, −71.335, at BlueTopo's native 4 m.
 - **M1 — Arena builder.**  The `arena build` command produces a validated bundle for the pilot.  Tests cover quantization, mask classification, the hole-filling limits, and bundle validation.
 - **M2 — Viewer MVP.**  Load the bundle, render the mesh with depth color, contours and shelf, walk the bottom, work the tide slider, and show diorama walls and the HUD.
 - **M3 — Polish.**  Quality overlay, minimap, exaggeration slider, detail textures, arena picker, lighting pass.
