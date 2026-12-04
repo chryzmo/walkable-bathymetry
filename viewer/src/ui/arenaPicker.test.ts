@@ -24,6 +24,7 @@ describe('chooseEntry', () => {
       name: '_synthetic',
       title: '_synthetic',
       path: '_synthetic',
+      preview: '_synthetic/preview.png',
     });
   });
 

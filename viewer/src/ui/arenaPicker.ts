@@ -5,13 +5,19 @@ const ARENA_NAME = /^[A-Za-z0-9_-]+$/;
 /**
  * The arena to load for ``?arena=<name>``: the index entry with that name, or
  * a bare entry for development arenas (names starting with _), which the index
- * leaves out.  Without a name, the first arena in the index.
+ * leaves out.  A bare entry guesses the usual preview path; the minimap hides
+ * itself if there is none.  Without a name, the first arena in the index.
  */
 export function chooseEntry(index: ArenaIndex, wanted: string | null): IndexEntry {
   if (wanted !== null) {
     if (!ARENA_NAME.test(wanted)) throw new Error(`invalid arena name: ${wanted}`);
     return (
-      index.arenas.find((a) => a.name === wanted) ?? { name: wanted, title: wanted, path: wanted }
+      index.arenas.find((a) => a.name === wanted) ?? {
+        name: wanted,
+        title: wanted,
+        path: wanted,
+        preview: `${wanted}/preview.png`,
+      }
     );
   }
   const first = index.arenas[0];

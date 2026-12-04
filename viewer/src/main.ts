@@ -9,6 +9,7 @@ import { displayHeight } from './terrain/heightRule';
 import { Terrain } from './terrain/mesh';
 import { chooseEntry, mountArenaPicker } from './ui/arenaPicker';
 import { Hud } from './ui/hud';
+import { Minimap } from './ui/minimap';
 import { TideSlider } from './ui/tideSlider';
 import { ViewControls } from './ui/viewControls';
 
@@ -101,6 +102,11 @@ async function start(): Promise<void> {
   });
   mountArenaPicker(element('#view'), index, entry);
   const hud = new Hud(element('#hud'));
+  const minimap = await Minimap.create(
+    element<HTMLCanvasElement>('#minimap'),
+    manifest,
+    arena.previewUrl,
+  );
 
   const resize = (): void => {
     const w = canvas.clientWidth;
@@ -127,6 +133,7 @@ async function start(): Promise<void> {
         flying: physics.flying,
       });
     }
+    minimap?.update(physics.x, physics.z, controller.yaw);
     renderer.render(scene, camera);
   });
 }

@@ -137,6 +137,19 @@ body {
   margin: 6px 0 2px;
 }
 
+#minimap {
+  position: fixed;
+  left: 12px;
+  bottom: 34px;
+  border-radius: 6px;
+  border: 2px solid rgb(16 24 32 / 0.72);
+  pointer-events: none;
+}
+
+#minimap[hidden] {
+  display: none;
+}
+
 #attribution {
   position: fixed;
   right: 8px;
