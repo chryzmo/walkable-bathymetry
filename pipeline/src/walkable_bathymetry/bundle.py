@@ -619,3 +619,42 @@ def _validate_images(path: Path, data: dict[str, Any]) -> list[str]:
     if preview.exists() and _png_header(preview) is None:
         errors.append("preview.png: not a PNG file")
     return errors
+
+
+# --- index ----------------------------------------------------------------
+
+INDEX_FILE = "index.json"
+
+
+def build_index(root: Path, include_dev: bool = False) -> dict[str, Any]:
+    """The ``index.json`` object for every valid bundle directly under ``root``.
+
+    Names starting with ``_`` are development arenas, left out unless
+    ``include_dev``.  Invalid bundles are an error, not silently skipped.
+    """
+    root = Path(root)
+    entries: list[dict[str, str]] = []
+    errors: list[str] = []
+    for path in sorted(p for p in root.iterdir() if (p / "manifest.json").is_file()):
+        if path.name.startswith("_") and not include_dev:
+            continue
+        problems = validate_bundle(path)
+        if problems:
+            errors += [f"{path.name}: {p}" for p in problems]
+            continue
+        data = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+        entry = {"name": data["name"], "title": data["title"], "path": path.name}
+        if (path / "preview.png").is_file():
+            entry["preview"] = f"{path.name}/preview.png"
+        entries.append(entry)
+    if errors:
+        raise BundleError(errors)
+    return {"arenas": entries}
+
+
+def write_index(root: Path, include_dev: bool = False) -> Path:
+    index = build_index(root, include_dev)
+    path = Path(root) / INDEX_FILE
+    path.write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+    log.info("wrote %s (%d arenas)", path, len(index["arenas"]))
+    return path
