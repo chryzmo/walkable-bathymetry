@@ -99,7 +99,9 @@ function coverage(png) {
 }
 
 async function checkView(browser, view) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  // Software WebGL makes every page operation slow; Playwright's 30 s default is too tight.
+  page.setDefaultTimeout(120000);
   const errors = [];
   page.on('console', (msg) => {
     // Warnings are printed but don't fail the run: SwiftShader produces GPU
