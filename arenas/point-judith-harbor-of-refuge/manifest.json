@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "name": "point-judith-harbor-of-refuge",
+  "title": "Point Judith (Harbor of Refuge)",
+  "center": {
+    "lat": 41.365,
+    "lon": -71.512
+  },
+  "crs": "EPSG:26919",
+  "origin_utm": {
+    "easting": 289898.0,
+    "northing": 4582322.0
+  },
+  "size_px": 250,
+  "meters_per_pixel": 4.0,
+  "height_scale": 0.00019608142556613585,
+  "height_offset": -9.920196157719511,
+  "elevation_range_m": {
+    "min": -9.920000076293945,
+    "max": 2.930000066757202
+  },
+  "tide": {
+    "station_id": "8452660",
+    "station_name": "Newport",
+    "mllw": -0.622,
+    "msl": -0.093,
+    "mhhw": 0.552,
+    "default": -0.093
+  },
+  "sources": [
+    {
+      "dataset": "NOAA BlueTopo",
+      "tiles": [
+        "BlueTopo_BH4ZL5FV_20261102.tiff"
+      ],
+      "retrieved": "2026-12-04"
+    }
+  ],
+  "attribution": "Bathymetry: NOAA Office of Coast Survey, BlueTopo (CC0). Tide datums: NOAA CO-OPS."
+}
