@@ -164,7 +164,10 @@ const vec3 INTERPOLATED = vec3(0.95, 0.45, 0.15);
 float gridLine(float coord, float spacing) {
   float c = coord / spacing;
   float w = fwidth(c);
-  return 1.0 - smoothstep(0.0, w * 1.5, abs(fract(c - 0.5) - 0.5));
+  float line = 1.0 - smoothstep(0.0, w * 1.5, abs(fract(c - 0.5) - 0.5));
+  // A perfectly flat area lying exactly on a line has no gradient, so the
+  // line would fill it.  Draw nothing where the coordinate doesn't change.
+  return line * smoothstep(1e-5, 1e-4, w);
 }
 
 void main() {

@@ -97,3 +97,4 @@ This can start once Track B is done.  Work in this order; each step should be so
   - Overlapping tiles: the finest resolution wins, then the newest delivery.
   - Hole filling defaults to 400 m².
 - **2026-12-03.**  Walk speed raised from 1.5 to 5 m/s and sprint from 4 to 15 m/s (fly 20 m/s, fly sprint 60 m/s).  The original diver pace felt far too slow for a 1 km arena.
+- **2026-12-04.**  M4 arenas.  Added Point Judith (Harbor of Refuge), 4 m with breakwaters, which uses the Newport tide station 21.9 km away, and San Pedro Bay (harbor slips), 2 m with dredged slips and channels.  The M0 Long Beach outer-harbor square was dropped: it is almost all flat dredged floor.  Block Island's Great Salt Pond was dropped: it has no CO-OPS station with NAVD88 datums within 25 km, and we would rather not invent a manual tide range.

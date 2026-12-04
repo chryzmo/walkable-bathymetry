@@ -45,6 +45,18 @@ const VIEWS = [
     exaggeration: 4,
     minCoverage: 0.5,
   },
+  { name: 'refuge-walk', query: 'arena=point-judith-harbor-of-refuge', minCoverage: 0.1 },
+  {
+    name: 'refuge-overview',
+    query: 'arena=point-judith-harbor-of-refuge&view=0,470,100,0,-25',
+    minCoverage: 0.5,
+  },
+  { name: 'slips-walk', query: 'arena=san-pedro-bay-slips', minCoverage: 0.1 },
+  {
+    name: 'slips-overview',
+    query: 'arena=san-pedro-bay-slips&view=0,470,150,0,-30',
+    minCoverage: 0.5,
+  },
   { name: 'synthetic-walk', query: 'arena=_synthetic', minCoverage: 0.1 },
   {
     name: 'synthetic-overview',
@@ -87,7 +99,9 @@ function coverage(png) {
 }
 
 async function checkView(browser, view) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  // Software WebGL makes every page operation slow; Playwright's 30 s default is too tight.
+  page.setDefaultTimeout(120000);
   const errors = [];
   page.on('console', (msg) => {
     // Warnings are printed but don't fail the run: SwiftShader produces GPU
