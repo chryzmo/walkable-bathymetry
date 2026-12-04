@@ -11,7 +11,7 @@ It is a personal project and a public portfolio piece.  Code quality, a clear RE
 ### Core decisions (do not change without discussion)
 
 - **US waters only.**  The data source is NOAA BlueTopo (CC0).  There is no global fallback in v1.
-- **Diver scale.**  Walking speed is about 1.5 m/s, sprint about 4 m/s.  The world is 1:1 in meters, with an optional vertical exaggeration slider.
+- **Human scale, brisk pace.**  The world is 1:1 in meters, with an optional vertical exaggeration slider.  Movement is faster than real walking so a 1 km arena can be explored: walk about 5 m/s, sprint about 15 m/s (raised from 1.5 and 4 m/s on 2026-12-03, after the first walk-through felt far too slow).
 - **Drained mode only.**  There is no water rendering.  Underwater mode is out of scope.
 - **Arena-based.**  Each scene is a fixed square "arena", 1 km × 1 km by default, centered on a lat/lon.  There is no streaming or LOD in v1.
 - **Flat shelf border.**  Anything that is dry at the current tide (or has no data) renders as a flat, visually distinct shelf just above the tide line.  The focus is the bottom, not the land.

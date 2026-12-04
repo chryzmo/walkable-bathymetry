@@ -96,3 +96,4 @@ This can start once Track B is done.  Work in this order; each step should be so
   - `index.json` is `{"arenas": [...]}` and leaves out `_` development arenas by default.
   - Overlapping tiles: the finest resolution wins, then the newest delivery.
   - Hole filling defaults to 400 m².
+- **2026-12-03.**  Walk speed raised from 1.5 to 5 m/s and sprint from 4 to 15 m/s (fly 20 m/s, fly sprint 60 m/s).  The original diver pace felt far too slow for a 1 km arena.

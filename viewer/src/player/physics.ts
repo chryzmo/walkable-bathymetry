@@ -2,10 +2,10 @@
 // so it can be unit tested.  Ground height must come from the shared
 // display-height rule (see Heightfield.displayHeightAt).
 
-export const WALK_SPEED = 1.5; // m/s, diver scale
-export const SPRINT_SPEED = 4.0;
-export const FLY_SPEED = 8.0;
-export const FLY_SPRINT_SPEED = 30.0;
+export const WALK_SPEED = 5.0; // m/s; faster than real walking so a 1 km arena is explorable
+export const SPRINT_SPEED = 15.0;
+export const FLY_SPEED = 20.0;
+export const FLY_SPRINT_SPEED = 60.0;
 export const GRAVITY = 9.81;
 export const JUMP_SPEED = 3.2; // about a 0.5 m hop
 export const EYE_HEIGHT = 1.7;

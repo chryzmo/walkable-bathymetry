@@ -94,7 +94,8 @@ describe('PlayerPhysics', () => {
     const p = new PlayerPhysics(ground(ledge));
     p.spawn(0, 0);
     run(p, FORWARD, 3);
-    expect(p.z).toBeGreaterThan(-1);
+    expect(p.z).toBeGreaterThanOrEqual(-1); // stops at the foot of the ledge
+    expect(p.feetY).toBe(0);
   });
 
   it('slides along a wall when moving diagonally into it', () => {
