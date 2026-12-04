@@ -65,7 +65,7 @@ This can start once Track B is done.  Work in this order; each step should be so
 
 ## Phase 4: Polish (M3) and portfolio (M4)
 
-- **M3:** arena picker (cheap, do it first), quality overlay, minimap, exaggeration slider, then detail textures and the lighting pass.  The first four are done (2026-12-03); detail textures and lighting are next, after a visual review.
+- **M3:** arena picker (cheap, do it first), quality overlay, minimap, exaggeration slider, then detail textures and the lighting pass.  All done (2026-12-04).  Detail is procedural (no texture assets) and behind a toggle.  A CI smoke test now renders the viewer in headless Chromium, fails on console errors or a blank canvas, and uploads screenshots.
 - **M4:** curate arenas early, since some will be dull or have poor coverage.  Then the GitHub Pages deploy, the README, the hero GIF and the architecture diagram.
 
 ## Decisions log
