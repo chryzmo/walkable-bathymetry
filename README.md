@@ -2,6 +2,8 @@
 
 Drain the water out of a harbor and walk around on the bottom.
 
+**[Try it in your browser](https://chryzmo.github.io/walkable-bathymetry/)** (desktop, WebGL2).
+
 Walkable Bathymetry turns a small patch of real US seafloor into a 3D scene you can explore in first person in the browser.  The water is gone: you walk across the bottom at human scale, climb out of channels, and look up at shorelines and breakwaters from below the waterline.  A tide slider moves the shoreline, so you can watch the flats come and go between low and high tide.
 
 ![Top-down preview of the Newport (Fort Adams) arena](arenas/newport-fort-adams/preview.png)
@@ -96,7 +98,7 @@ Open http://localhost:5173.  It loads the first arena in `arenas/index.json`.  T
 | C | Fly down |
 | Esc | Release the mouse |
 
-`npm run build` writes a static site to `viewer/dist/`, with the arenas copied in.  It is ready to host on any static file server.
+`npm run build` writes a static site to `viewer/dist/`, with the arenas copied in.  It is ready to host on any static file server.  The live demo is deployed this way by `.github/workflows/pages.yml` on every merge to `main`.
 
 ### Building an arena
 
