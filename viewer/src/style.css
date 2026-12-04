@@ -150,11 +150,17 @@ body {
   display: none;
 }
 
-#attribution {
+#footer {
   position: fixed;
   right: 8px;
   bottom: 6px;
   color: #10202c;
   font-size: 12px;
   pointer-events: none;
+}
+
+#footer a {
+  color: inherit;
+  font-weight: 600;
+  pointer-events: auto;
 }
