@@ -77,6 +77,7 @@ void main() {
 export const terrainFragmentShader = /* glsl */ `
 uniform float tide;
 uniform float contourInterval;
+uniform float qualityOverlay; // 1 to mark interpolated bottom
 
 ${LIGHTING_GLSL}
 
@@ -90,6 +91,7 @@ const vec3 SHALLOW = vec3(0.72, 0.66, 0.48);
 const vec3 DEEP = vec3(0.16, 0.24, 0.30);
 const vec3 ROCK = vec3(0.36, 0.34, 0.32);
 const vec3 SHELF = vec3(0.58, 0.58, 0.60);
+const vec3 INTERPOLATED = vec3(0.95, 0.45, 0.15);
 
 float gridLine(float coord, float spacing) {
   float c = coord / spacing;
@@ -112,6 +114,11 @@ void main() {
     base = mix(base, ROCK, steep);
     float contour = gridLine(vElevation, contourInterval);
     base = mix(base, base * 0.55, contour * 0.85);
+    // Mask 2 (interpolated): orange tint with diagonal hatching.  vMask blends
+    // between 1 and 2 across a cell, which softens the boundary.
+    float interpolated = clamp(vMask - 1.0, 0.0, 1.0) * qualityOverlay;
+    float hatch = gridLine(vWorld.x + vWorld.z, 6.0);
+    base = mix(base, INTERPOLATED, interpolated * (0.35 + 0.4 * hatch));
   }
   gl_FragColor = vec4(shade(base, n, vWorld), 1.0);
   #include <colorspace_fragment>

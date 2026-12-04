@@ -102,12 +102,16 @@ async function start(): Promise<void> {
     terrain.setTide(tide);
     physics.settle();
   });
-  new ViewControls(element('#view'), {
+  const viewControls = new ViewControls(element('#view'), {
     onExaggeration: (exaggeration) => {
       state.exaggeration = exaggeration;
       terrain.setExaggeration(exaggeration);
       physics.settle();
     },
+    onQualityOverlay: (on) => terrain.setQualityOverlay(on),
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyQ' && !e.repeat) viewControls.toggleQualityOverlay();
   });
   const hud = new Hud(element('#hud'));
 
