@@ -19,6 +19,10 @@ export interface TerrainOptions {
 }
 
 /**
+ * Materials use three.js's default GLSL handling: shaders are compiled as
+ * GLSL ES 3.00 (so texelFetch works) and gl_FragColor is mapped to the output.
+ * Setting glslVersion to GLSL3 would remove that mapping.
+ *
  * The arena terrain and its diorama walls.  Heights are computed on the GPU
  * from the height texture; ``setTide`` and ``setExaggeration`` only update
  * uniforms and never rebuild geometry.
@@ -66,7 +70,6 @@ export class Terrain {
 
     const terrainGeometry = terrainGrid(heightfield);
     const terrainMaterial = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3,
       uniforms: this.uniforms,
       vertexShader: terrainVertexShader,
       fragmentShader: terrainFragmentShader,
@@ -77,7 +80,6 @@ export class Terrain {
 
     const wallGeometry = wallStrip(heightfield);
     const wallMaterial = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3,
       uniforms: this.uniforms,
       vertexShader: wallVertexShader,
       fragmentShader: wallFragmentShader,
