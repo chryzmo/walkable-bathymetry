@@ -57,6 +57,13 @@ const VIEWS = [
     query: 'arena=san-pedro-bay-slips&view=0,470,150,0,-30',
     minCoverage: 0.5,
   },
+  // The README hero image (docs/hero.jpg) is this view's -clean screenshot.
+  {
+    name: 'hero-slip',
+    viewport: { width: 1600, height: 900 },
+    query: 'arena=san-pedro-bay-slips&view=0,380,80,0,-24',
+    minCoverage: 0.3,
+  },
   { name: 'synthetic-walk', query: 'arena=_synthetic', minCoverage: 0.1 },
   {
     name: 'synthetic-overview',
@@ -99,7 +106,7 @@ function coverage(png) {
 }
 
 async function checkView(browser, view) {
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const page = await browser.newPage({ viewport: view.viewport ?? { width: 960, height: 540 } });
   // Software WebGL makes every page operation slow; Playwright's 30 s default is too tight.
   page.setDefaultTimeout(120000);
   const errors = [];
@@ -134,7 +141,9 @@ async function checkView(browser, view) {
   });
   // The canvas fills the viewport.  A page screenshot avoids the element
   // screenshot's wait for a "stable" element, which can time out here.
-  const covered = coverage(await page.screenshot({ timeout: SHOT_TIMEOUT_MS }));
+  const clean = await page.screenshot({ timeout: SHOT_TIMEOUT_MS });
+  writeFileSync(join(OUT, `${view.name}-clean.png`), clean);
+  const covered = coverage(clean);
   await page.close();
 
   const problems = [...errors];

@@ -6,9 +6,9 @@ Drain the water out of a harbor and walk around on the bottom.
 
 Walkable Bathymetry turns a small patch of real US seafloor into a 3D scene you can explore in first person in the browser.  The water is gone: you walk across the bottom at human scale, climb out of channels, and look up at shorelines and breakwaters from below the waterline.  A tide slider moves the shoreline, so you can watch the flats come and go between low and high tide.
 
-![Top-down preview of the Newport (Fort Adams) arena](arenas/newport-fort-adams/preview.png)
+![A drained ship channel and slip in San Pedro Bay, seen from above the bottom](docs/hero.jpg)
 
-*Newport, Rhode Island, around Fort Adams: a 1 km square at 4 m resolution.  The deep channel is in blue, and land above mean sea level is gray.*
+*San Pedro Bay, California, drained at mean sea level: a dredged ship channel about 24 m deep, with a slip between pier walls beyond it.  Gray squares are land and anything above the tide, shown as a flat shelf.  2 m NOAA BlueTopo data.*
 
 ## What you can do
 
