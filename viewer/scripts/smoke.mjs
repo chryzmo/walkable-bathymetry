@@ -60,11 +60,13 @@ const VIEWS = [
   // Composed as README hero candidates.
   {
     name: 'hero-slip',
+    viewport: { width: 1600, height: 900 },
     query: 'arena=san-pedro-bay-slips&view=230,-60,2,0,8',
     minCoverage: 0.3,
   },
   {
     name: 'hero-newport',
+    viewport: { width: 1600, height: 900 },
     query: 'arena=newport-fort-adams&view=380,380,90,45,-22',
     exaggeration: 3,
     minCoverage: 0.5,
@@ -111,7 +113,7 @@ function coverage(png) {
 }
 
 async function checkView(browser, view) {
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const page = await browser.newPage({ viewport: view.viewport ?? { width: 960, height: 540 } });
   // Software WebGL makes every page operation slow; Playwright's 30 s default is too tight.
   page.setDefaultTimeout(120000);
   const errors = [];
