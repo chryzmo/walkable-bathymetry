@@ -34,6 +34,7 @@ type TerrainUniforms = {
   exaggeration: THREE.IUniform<number>;
   metersPerPixel: THREE.IUniform<number>;
   contourInterval: THREE.IUniform<number>;
+  qualityOverlay: THREE.IUniform<number>;
   baseY: THREE.IUniform<number>;
   sunDirection: THREE.IUniform<THREE.Vector3>;
   skyColor: THREE.IUniform<THREE.Color>;
@@ -60,6 +61,7 @@ export class Terrain {
       exaggeration: { value: options.exaggeration },
       metersPerPixel: { value: arena.manifest.meters_per_pixel },
       contourInterval: { value: options.contourInterval ?? DEFAULT_CONTOUR_INTERVAL_M },
+      qualityOverlay: { value: 0 },
       baseY: { value: 0 },
       sunDirection: { value: new THREE.Vector3(-0.45, 0.8, -0.4).normalize() },
       skyColor: { value: new THREE.Color(0xdfeaf2) },
@@ -101,6 +103,11 @@ export class Terrain {
   setExaggeration(exaggeration: number): void {
     this.uniforms.exaggeration.value = exaggeration;
     this.updateBase();
+  }
+
+  /** Mark interpolated bottom (mask 2) so it stands out from measured bottom. */
+  setQualityOverlay(on: boolean): void {
+    this.uniforms.qualityOverlay.value = on ? 1 : 0;
   }
 
   /** The wall base sits a little below the deepest displayed point. */

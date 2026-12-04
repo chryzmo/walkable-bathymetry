@@ -52,7 +52,7 @@ Tests use synthetic rasters and recorded fixtures, with no network access.  Then
 
 **Exit:** `arena build` produces a pilot bundle that passes validation.  **Done:** `arenas/newport-fort-adams` (250 px at 4 m, 97.9% measured), plus `arenas/index.json`.
 
-## Phase 3: Viewer MVP (M2)
+## Phase 3: Viewer MVP (M2) — done (2026-12-03)
 
 This can start once Track B is done.  Work in this order; each step should be something you can demo.
 
@@ -65,7 +65,7 @@ This can start once Track B is done.  Work in this order; each step should be so
 
 ## Phase 4: Polish (M3) and portfolio (M4)
 
-- **M3:** arena picker (cheap, do it first), quality overlay, minimap, exaggeration slider, then detail textures and the lighting pass.
+- **M3:** arena picker (cheap, do it first), quality overlay, minimap, exaggeration slider, then detail textures and the lighting pass.  The first four are done (2026-12-03); detail textures and lighting are next, after a visual review.
 - **M4:** curate arenas early, since some will be dull or have poor coverage.  Then the GitHub Pages deploy, the README, the hero GIF and the architecture diagram.
 
 ## Decisions log
