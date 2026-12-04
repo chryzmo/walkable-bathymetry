@@ -10,9 +10,10 @@
     "test": "vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && tsc -p tsconfig.node.json"
   },
   "dependencies": {
+    "fast-png": "^8.0.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
