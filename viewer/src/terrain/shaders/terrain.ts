@@ -26,18 +26,80 @@ vec2 displayAt(ivec2 p) {
 
 const LIGHTING_GLSL = /* glsl */ `
 uniform vec3 sunDirection;
+uniform vec3 sunColor;
 uniform vec3 skyColor;
 uniform vec3 groundColor;
 uniform vec3 fogColor;
 uniform float fogDistance;
 
+// Hemisphere ambient plus one directional sun, then distance fog that fades
+// into the sky's horizon color.
 vec3 shade(vec3 base, vec3 normal, vec3 worldPos) {
   float hemi = normal.y * 0.5 + 0.5;
-  vec3 ambient = mix(groundColor, skyColor, hemi) * 0.55;
-  float sun = max(dot(normal, sunDirection), 0.0) * 0.8;
-  vec3 lit = base * (ambient + vec3(sun));
-  float fog = smoothstep(fogDistance * 0.3, fogDistance, distance(worldPos, cameraPosition));
+  vec3 ambient = mix(groundColor, skyColor, hemi) * 0.5;
+  vec3 sun = sunColor * max(dot(normal, sunDirection), 0.0) * 0.85;
+  vec3 lit = base * (ambient + sun);
+  float fog = smoothstep(fogDistance * 0.45, fogDistance, distance(worldPos, cameraPosition));
   return mix(lit, fogColor, fog);
+}
+`;
+
+/** Cosmetic surface detail: never feeds back into heights or collision. */
+const DETAIL_GLSL = /* glsl */ `
+uniform float detailStrength; // 0 turns detail off
+
+// Integer hash of a lattice point (GLSL ES 3.00), 0..1.
+float hash(vec2 lattice) {
+  uvec2 q = uvec2(ivec2(lattice) + 65536);
+  uint h = (q.x * 1597334677u) ^ (q.y * 3812015801u);
+  h ^= h >> 16;
+  h *= 2246822519u;
+  h ^= h >> 13;
+  return float(h) * (1.0 / 4294967296.0);
+}
+
+float valueNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float sum = 0.0;
+  float amplitude = 0.5;
+  for (int k = 0; k < 3; k++) {
+    sum += amplitude * valueNoise(p);
+    p = p * 2.03 + vec2(17.1, 9.2);
+    amplitude *= 0.5;
+  }
+  return sum;
+}
+
+// Detail relief in meters: sand ripples (~0.8 m wavelength) on flats,
+// lumpy rock on steep ground.
+float detailHeight(vec2 p, float steep) {
+  float warp = valueNoise(p * 0.15) * 6.0;
+  float ripple = sin(dot(p, vec2(0.83, 0.56)) * 7.85 + warp) * 0.025;
+  float rock = (fbm(p * 0.9) - 0.5) * 0.35;
+  return mix(ripple, rock, steep);
+}
+
+// Bend the normal by the detail relief, fading out with distance.
+vec3 detailNormal(vec3 n, vec2 p, float steep, float dist) {
+  float fade = detailStrength * (1.0 - smoothstep(20.0, 90.0, dist));
+  if (fade < 0.001) return n;
+  const float e = 0.05;
+  float h0 = detailHeight(p, steep);
+  float hx = detailHeight(p + vec2(e, 0.0), steep);
+  float hz = detailHeight(p + vec2(0.0, e), steep);
+  return normalize(n + vec3(h0 - hx, 0.0, h0 - hz) / e * fade);
+}
+
+// Broad color variation so large flats don't look uniform.
+float mottle(vec2 p) {
+  return mix(1.0, 0.9 + 0.2 * fbm(p * 0.12), detailStrength);
 }
 `;
 
@@ -80,6 +142,7 @@ uniform float contourInterval;
 uniform float qualityOverlay; // 1 to mark interpolated bottom
 
 ${LIGHTING_GLSL}
+${DETAIL_GLSL}
 
 varying float vElevation;
 varying float vShelf;
@@ -87,8 +150,12 @@ varying float vMask;
 varying vec3 vNormal;
 varying vec3 vWorld;
 
-const vec3 SHALLOW = vec3(0.72, 0.66, 0.48);
-const vec3 DEEP = vec3(0.16, 0.24, 0.30);
+// Depth ramp below the current tide, in meters: sand, olive mud, blue-gray.
+const vec3 SHALLOW = vec3(0.80, 0.72, 0.52);
+const vec3 MID = vec3(0.55, 0.55, 0.40);
+const vec3 DEEP = vec3(0.20, 0.29, 0.36);
+const float MID_DEPTH = 4.0;
+const float DEEP_DEPTH = 12.0;
 const vec3 ROCK = vec3(0.36, 0.34, 0.32);
 const vec3 SHELF = vec3(0.58, 0.58, 0.60);
 const vec3 INTERPOLATED = vec3(0.95, 0.45, 0.15);
@@ -109,11 +176,18 @@ void main() {
     n = vec3(0.0, 1.0, 0.0);
   } else {
     float depth = max(tide - vElevation, 0.0);
-    base = mix(SHALLOW, DEEP, smoothstep(0.0, 20.0, depth));
-    float steep = smoothstep(0.55, 0.85, 1.0 - n.y); // ~ 25 to 50 degrees
+    base = mix(SHALLOW, MID, smoothstep(0.0, MID_DEPTH, depth));
+    base = mix(base, DEEP, smoothstep(MID_DEPTH, DEEP_DEPTH, depth));
+    float steep = smoothstep(0.15, 0.35, 1.0 - n.y); // ~ 30 to 50 degrees
     base = mix(base, ROCK, steep);
-    float contour = gridLine(vElevation, contourInterval);
-    base = mix(base, base * 0.55, contour * 0.85);
+    base *= mottle(vWorld.xz);
+    n = detailNormal(n, vWorld.xz, steep, distance(vWorld, cameraPosition));
+
+    // Contours: every interval, stronger every fifth; fade where they crowd.
+    float crowd = fwidth(vElevation / contourInterval);
+    float minor = gridLine(vElevation, contourInterval) * (1.0 - smoothstep(0.15, 0.4, crowd));
+    float major = gridLine(vElevation, contourInterval * 5.0) * (1.0 - smoothstep(0.6, 1.5, crowd));
+    base = mix(base, base * 0.6, max(minor * 0.55, major * 0.85));
     // Mask 2 (interpolated): orange tint with diagonal hatching.  vMask blends
     // between 1 and 2 across a cell, which softens the boundary.
     float interpolated = clamp(vMask - 1.0, 0.0, 1.0) * qualityOverlay;

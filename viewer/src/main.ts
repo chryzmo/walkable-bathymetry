@@ -6,6 +6,8 @@ import { FirstPersonController } from './player/controller';
 import { type Ground, PlayerPhysics } from './player/physics';
 import { Heightfield } from './terrain/heightfield';
 import { displayHeight } from './terrain/heightRule';
+import { HORIZON_COLOR } from './scene/lighting';
+import { createSky } from './scene/sky';
 import { Terrain } from './terrain/mesh';
 import { chooseEntry, mountArenaPicker } from './ui/arenaPicker';
 import { Hud } from './ui/hud';
@@ -61,7 +63,8 @@ async function start(): Promise<void> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xb7c8d4);
+  scene.background = HORIZON_COLOR;
+  scene.add(createSky());
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 5000);
 
   const heightfield = new Heightfield(arena);
@@ -96,6 +99,7 @@ async function start(): Promise<void> {
       physics.settle();
     },
     onQualityOverlay: (on) => terrain.setQualityOverlay(on),
+    onDetail: (on) => terrain.setDetail(on),
   });
   document.addEventListener('keydown', (e) => {
     if (e.code === 'KeyQ' && !e.repeat) viewControls.toggleQualityOverlay();
