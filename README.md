@@ -13,7 +13,7 @@ Walkable Bathymetry turns a small patch of real US seafloor into a 3D scene you 
 - **Walk the bottom** in first person, at 1:1 scale in meters.  Slopes steeper than 45° stop you, small ledges can be stepped up, and you can jump, sprint or fly.
 - **Move the tide** between mean lower low water and mean higher high water, using datums from the nearest NOAA tide station.  Anything above the waterline becomes a flat gray "shelf", so the bottom stays the focus.
 - **Read the ground under your feet:** depth below the current tide, elevation, latitude and longitude, and whether that spot was surveyed or interpolated.
-- **Exaggerate the relief** up to 5× to bring out gentle features, and **highlight interpolated bottom** to see where the data is a guess.
+- **Exaggerate the relief** up to 5× to bring out gentle features, and **highlight interpolated bottom** to see where the data is a guess.  Up close, procedural sand ripples and rock texture add detail that the 4 m data can't (cosmetic only, and it can be switched off).
 - **See the cross-section** in the "diorama" walls around the edge of each arena.
 
 ## How it works

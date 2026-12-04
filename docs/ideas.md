@@ -4,3 +4,5 @@ Good ideas that are out of scope for v1.  Note them here instead of building the
 
 - **Finer source surveys.**  BlueTopo resamples surveys that are often 0.5–1 m down to 4 m (see `docs/m0-findings.md`).  NOAA's survey BAGs or the NBS navigation products could give meter-scale arenas in well-surveyed harbors.  V1 stays on BlueTopo.
 - **Data assessment overlay.**  The BlueTopo RAT carries per-contributor survey IDs, dates and uncertainty.  A viewer overlay could show which survey each patch of bottom came from and when.
+- **Shadows.**  The terrain uses custom shader materials, so three.js shadow maps would need their shadow chunks wired into those shaders.  A cheaper option is baking a horizon-based shadow or ambient-occlusion term per pixel from the heightfield.  Either way it belongs behind a toggle, off by default on low-end GPUs.
+- **Frame-time readout.**  A small fps/frame-time overlay (for example behind a debug key) would make the 60 fps iGPU budget easy to check as features land.

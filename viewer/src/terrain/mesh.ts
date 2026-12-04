@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 
 import { MASK_NODATA, type Arena } from '../bundle/types';
+import {
+  GROUND_AMBIENT,
+  HORIZON_COLOR,
+  SKY_AMBIENT,
+  SUN_COLOR,
+  SUN_DIRECTION,
+  fogDistance,
+} from '../scene/lighting';
 import { triangleIndices, type Heightfield } from './heightfield';
 import {
   terrainFragmentShader,
@@ -37,10 +45,12 @@ type TerrainUniforms = {
   qualityOverlay: THREE.IUniform<number>;
   baseY: THREE.IUniform<number>;
   sunDirection: THREE.IUniform<THREE.Vector3>;
+  sunColor: THREE.IUniform<THREE.Color>;
   skyColor: THREE.IUniform<THREE.Color>;
   groundColor: THREE.IUniform<THREE.Color>;
   fogColor: THREE.IUniform<THREE.Color>;
   fogDistance: THREE.IUniform<number>;
+  detailStrength: THREE.IUniform<number>;
 };
 
 export class Terrain {
@@ -63,11 +73,13 @@ export class Terrain {
       contourInterval: { value: options.contourInterval ?? DEFAULT_CONTOUR_INTERVAL_M },
       qualityOverlay: { value: 0 },
       baseY: { value: 0 },
-      sunDirection: { value: new THREE.Vector3(-0.45, 0.8, -0.4).normalize() },
-      skyColor: { value: new THREE.Color(0xdfeaf2) },
-      groundColor: { value: new THREE.Color(0x6b5d4c) },
-      fogColor: { value: new THREE.Color(0xb7c8d4) },
-      fogDistance: { value: 900 },
+      sunDirection: { value: SUN_DIRECTION },
+      sunColor: { value: SUN_COLOR },
+      skyColor: { value: SKY_AMBIENT },
+      groundColor: { value: GROUND_AMBIENT },
+      fogColor: { value: HORIZON_COLOR },
+      fogDistance: { value: fogDistance(size * arena.manifest.meters_per_pixel) },
+      detailStrength: { value: 1 },
     };
 
     const terrainGeometry = terrainGrid(heightfield);
@@ -108,6 +120,11 @@ export class Terrain {
   /** Mark interpolated bottom (mask 2) so it stands out from measured bottom. */
   setQualityOverlay(on: boolean): void {
     this.uniforms.qualityOverlay.value = on ? 1 : 0;
+  }
+
+  /** Cosmetic sand-ripple and rock detail; costs fragment shader time. */
+  setDetail(on: boolean): void {
+    this.uniforms.detailStrength.value = on ? 1 : 0;
   }
 
   /** The wall base sits a little below the deepest displayed point. */
