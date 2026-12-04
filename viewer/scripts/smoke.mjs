@@ -1,0 +1,133 @@
+// Browser smoke test for the built viewer, run in CI.
+//
+// Serves dist/ with `vite preview`, loads each view in headless Chromium
+// (WebGL2 through SwiftShader), and fails if the page logs an error (three.js
+// reports shader compile failures that way) or if terrain doesn't cover a
+// reasonable share of the canvas.  Screenshots are written for review.
+//
+//   npm run build && node scripts/smoke.mjs [output-dir]
+
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { decode } from 'fast-png';
+import { chromium } from 'playwright';
+
+const PORT = 4173;
+const BASE = `http://localhost:${PORT}/`;
+const OUT = process.argv[2] ?? 'smoke-screenshots';
+const BACKGROUND = [0xb7, 0xc8, 0xd4]; // scene background and fog color
+const SETTLE_MS = 1500;
+
+// view = x, z, height above ground, yaw, pitch (meters, degrees); see main.ts.
+const VIEWS = [
+  { name: 'newport-walk', query: 'arena=newport-fort-adams', minCoverage: 0.1 },
+  {
+    name: 'newport-overview',
+    query: 'arena=newport-fort-adams&view=0,470,120,0,-30',
+    minCoverage: 0.5,
+  },
+  {
+    name: 'newport-low',
+    query: 'arena=newport-fort-adams&view=-150,150,4,-45,-8',
+    minCoverage: 0.1,
+  },
+  { name: 'synthetic-walk', query: 'arena=_synthetic', minCoverage: 0.1 },
+  {
+    name: 'synthetic-overview',
+    query: 'arena=_synthetic&view=0,470,150,0,-30',
+    minCoverage: 0.5,
+  },
+];
+
+async function startServer() {
+  const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
+    stdio: 'inherit',
+  });
+  for (let i = 0; i < 100; i++) {
+    try {
+      if ((await fetch(BASE)).ok) return server;
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  server.kill();
+  throw new Error('vite preview did not start');
+}
+
+/** Fraction of pixels that differ clearly from the background color. */
+function coverage(png) {
+  const image = decode(png);
+  const { data, channels } = image;
+  let covered = 0;
+  const total = image.width * image.height;
+  for (let i = 0; i < total; i++) {
+    const o = i * channels;
+    const d =
+      Math.abs(data[o] - BACKGROUND[0]) +
+      Math.abs(data[o + 1] - BACKGROUND[1]) +
+      Math.abs(data[o + 2] - BACKGROUND[2]);
+    if (d > 18) covered++;
+  }
+  return covered / total;
+}
+
+async function checkView(browser, view) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const errors = [];
+  page.on('console', (msg) => {
+    // Warnings are printed but don't fail the run: SwiftShader produces GPU
+    // performance warnings that say nothing about the viewer.
+    if (msg.type() === 'warning') console.log(`     (warning) ${msg.text()}`);
+    if (msg.type() === 'error') errors.push(`console error: ${msg.text()}`);
+  });
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  await page.goto(`${BASE}?${view.query}`);
+  await page.waitForFunction(
+    () => {
+      const status = document.querySelector('#status');
+      return status && (status.hidden || status.textContent.startsWith('Could not'));
+    },
+    undefined,
+    { timeout: 60000 },
+  );
+  await page.waitForTimeout(SETTLE_MS);
+  const status = await page.locator('#status').textContent();
+  writeFileSync(join(OUT, `${view.name}.png`), await page.screenshot());
+  await page.addStyleTag({
+    content: '.panel, #minimap, #overlay, #attribution { display: none !important; }',
+  });
+  const covered = coverage(await page.locator('#scene').screenshot());
+  await page.close();
+
+  const problems = [...errors];
+  if (status?.startsWith('Could not')) problems.push(status);
+  if (covered < view.minCoverage) {
+    problems.push(
+      `terrain covers ${(covered * 100).toFixed(1)}% of the canvas, expected at least ${view.minCoverage * 100}%`,
+    );
+  }
+  console.log(
+    `${problems.length ? 'FAIL' : 'ok  '} ${view.name}: coverage ${(covered * 100).toFixed(1)}%`,
+  );
+  for (const p of problems) console.log(`     ${p}`);
+  return problems.length === 0;
+}
+
+mkdirSync(OUT, { recursive: true });
+const server = await startServer();
+let passed = true;
+try {
+  const browser = await chromium.launch({
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  });
+  for (const view of VIEWS) {
+    passed = (await checkView(browser, view)) && passed;
+  }
+  await browser.close();
+} finally {
+  server.kill();
+}
+process.exit(passed ? 0 : 1);

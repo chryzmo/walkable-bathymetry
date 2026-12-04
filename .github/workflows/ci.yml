@@ -38,3 +38,27 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # Loads the built viewer in headless Chromium: catches shader compile errors
+  # and blank renders that unit tests can't see.  Screenshots are uploaded.
+  viewer-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: viewer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshots
+          path: viewer/smoke-screenshots/
