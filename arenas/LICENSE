@@ -1,0 +1,15 @@
+The arena bundles in this directory (manifest.json, height.png, mask.png and
+preview.png in each arena, and index.json) are dedicated to the public domain
+under the Creative Commons CC0 1.0 Universal Public Domain Dedication.
+
+To the extent possible under law, the author has waived all copyright and
+related or neighboring rights to these bundles.  The full legal text is at
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+The bundles are derived from NOAA data, which is itself public domain:
+
+  Bathymetry: NOAA Office of Coast Survey, BlueTopo (CC0).
+  Tide datums: NOAA Center for Operational Oceanographic Products and Services (CO-OPS).
+
+Attribution is not required, but crediting NOAA is appreciated.  The data is
+not for navigation.

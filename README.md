@@ -150,3 +150,8 @@ docs/       Data notes, plans and images
 Each arena's manifest lists the exact tiles and tide station used.  The viewer always shows the attribution.
 
 This project is not affiliated with or endorsed by NOAA.  Don't use it for navigation.
+
+## License
+
+- **Code** (`pipeline/`, `viewer/`): [MIT](LICENSE).
+- **Arena bundles** (`arenas/`): public domain under [CC0 1.0](arenas/LICENSE), like the NOAA data they come from.
