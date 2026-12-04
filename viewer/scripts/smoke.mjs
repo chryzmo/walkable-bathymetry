@@ -19,6 +19,7 @@ const BASE = `http://localhost:${PORT}/`;
 const OUT = process.argv[2] ?? 'smoke-screenshots';
 const BACKGROUND = [0xb7, 0xc8, 0xd4]; // scene background and fog color
 const SETTLE_MS = 1500;
+const SHOT_TIMEOUT_MS = 120000;
 
 // view = x, z, height above ground, yaw, pitch (meters, degrees); see main.ts.
 const VIEWS = [
@@ -112,11 +113,14 @@ async function checkView(browser, view) {
   }
   await page.waitForTimeout(SETTLE_MS);
   const status = await page.locator('#status').textContent();
-  writeFileSync(join(OUT, `${view.name}.png`), await page.screenshot());
+  // Software WebGL renders slowly, so screenshots get extra time.
+  writeFileSync(join(OUT, `${view.name}.png`), await page.screenshot({ timeout: SHOT_TIMEOUT_MS }));
   await page.addStyleTag({
     content: '.panel, #minimap, #overlay, #attribution { display: none !important; }',
   });
-  const covered = coverage(await page.locator('#scene').screenshot());
+  // The canvas fills the viewport.  A page screenshot avoids the element
+  // screenshot's wait for a "stable" element, which can time out here.
+  const covered = coverage(await page.screenshot({ timeout: SHOT_TIMEOUT_MS }));
   await page.close();
 
   const problems = [...errors];
@@ -141,7 +145,12 @@ try {
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
   for (const view of VIEWS) {
-    passed = (await checkView(browser, view)) && passed;
+    try {
+      passed = (await checkView(browser, view)) && passed;
+    } catch (error) {
+      console.log(`FAIL ${view.name}: ${error instanceof Error ? error.message : String(error)}`);
+      passed = false;
+    }
   }
   await browser.close();
 } finally {
