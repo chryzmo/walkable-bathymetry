@@ -15,15 +15,15 @@ How we get from an empty repo to milestone M4.  The milestones themselves are de
 
 ### Track A: data (M0)
 
-- Check NOAA's `noaabathymetry` package by installing it and reading its source.  Do not guess at its API.
-- Fetch the Point Judith Pond tiles and inspect them with `gdalinfo` or QGIS.
-- Record the following in `docs/m0-findings.md`:
+- [x] Check NOAA's `noaabathymetry` package by installing it and reading its source.  Do not guess at its API.
+- [x] Fetch the Point Judith Pond tiles and inspect them with `gdalinfo` or QGIS.
+- [x] Record the following in `docs/m0-findings.md`:
   - the native resolution
   - the band layout and how `bathy_coverage` behaves
   - what nodata looks like
   - the horizontal CRS and the vertical datum
-- Check whether CO-OPS publishes NAVD88 datum offsets for the nearest station.  This decides whether the `--tide-*` override is needed for the pilot.
-- **Exit:** meter-scale coverage is confirmed, or the pilot area is changed.
+- [x] Check whether CO-OPS publishes NAVD88 datum offsets for the nearest station.  This decides whether the `--tide-*` override is needed for the pilot.
+- **Exit:** meter-scale coverage is confirmed, or the pilot area is changed.  **Done:** the pilot moved to Newport (Fort Adams).
 
 ### Track B: contract
 
@@ -84,3 +84,9 @@ This can start once Track B is done.  Work in this order; each step should be so
   - `height_scale <= 0.01`
   - unknown keys are rejected
 - **Open.**  The tide block requires `station_id` and `station_name`.  An arena built with the `--tide-*` override has no station; decide how to record that in M1.
+- **2026-12-03.**  M0 decisions (details in `docs/m0-findings.md`):
+  - The pilot moves from Point Judith Pond (no survey data) to Newport (Fort Adams), 41.480, −71.335.
+  - 4 m is the normal v1 resolution.
+  - The GeoPackage is read with `sqlite3` and `shapely`; no `noaabathymetry` dependency.
+  - The arena grid is snapped to the native tile grid.
+  - The tide station must be within 25 km by default.
