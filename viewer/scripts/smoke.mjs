@@ -57,6 +57,18 @@ const VIEWS = [
     query: 'arena=san-pedro-bay-slips&view=0,470,150,0,-30',
     minCoverage: 0.5,
   },
+  // Composed as README hero candidates.
+  {
+    name: 'hero-slip',
+    query: 'arena=san-pedro-bay-slips&view=230,-60,2,0,8',
+    minCoverage: 0.3,
+  },
+  {
+    name: 'hero-newport',
+    query: 'arena=newport-fort-adams&view=380,380,90,45,-22',
+    exaggeration: 3,
+    minCoverage: 0.5,
+  },
   { name: 'synthetic-walk', query: 'arena=_synthetic', minCoverage: 0.1 },
   {
     name: 'synthetic-overview',
@@ -134,7 +146,9 @@ async function checkView(browser, view) {
   });
   // The canvas fills the viewport.  A page screenshot avoids the element
   // screenshot's wait for a "stable" element, which can time out here.
-  const covered = coverage(await page.screenshot({ timeout: SHOT_TIMEOUT_MS }));
+  const clean = await page.screenshot({ timeout: SHOT_TIMEOUT_MS });
+  writeFileSync(join(OUT, `${view.name}-clean.png`), clean);
+  const covered = coverage(clean);
   await page.close();
 
   const problems = [...errors];
