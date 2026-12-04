@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "name": "san-pedro-bay-slips",
+  "title": "San Pedro Bay (harbor slips)",
+  "center": {
+    "lat": 33.7559,
+    "lon": -118.2172
+  },
+  "crs": "EPSG:26911",
+  "origin_utm": {
+    "easting": 387271.0,
+    "northing": 3735757.0
+  },
+  "size_px": 500,
+  "meters_per_pixel": 2.0,
+  "height_scale": 0.0005677968693830221,
+  "height_offset": -25.410567644281493,
+  "elevation_range_m": {
+    "min": -25.40999984741211,
+    "max": 11.800000190734863
+  },
+  "tide": {
+    "station_id": "9410678",
+    "station_name": "Long Beach Fire Boat Pier",
+    "mllw": -0.115,
+    "msl": 0.748,
+    "mhhw": 1.561,
+    "default": 0.748
+  },
+  "sources": [
+    {
+      "dataset": "NOAA BlueTopo",
+      "tiles": [
+        "BlueTopo_BJ5B27K9_20260713.tiff"
+      ],
+      "retrieved": "2026-12-04"
+    }
+  ],
+  "attribution": "Bathymetry: NOAA Office of Coast Survey, BlueTopo (CC0). Tide datums: NOAA CO-OPS."
+}
