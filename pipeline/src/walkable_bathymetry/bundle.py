@@ -42,6 +42,7 @@ MAX_HEIGHT_SCALE = 0.01  # meters per height step: 1 cm
 MIN_SIZE_PX = 2
 MAX_SIZE_PX = 1024
 
+ORIGIN_EPSILON_M = 1e-6
 CENTER_CRS = "EPSG:4269"  # NAD83 geographic
 NAD83_UTM_EPSG_BASE = 26900  # EPSG:26901..26923 = NAD83 / UTM zones 1N..23N
 NAD83_UTM_MAX_ZONE = 23
@@ -274,12 +275,15 @@ def build_bundle(
     tide: Tide,
     sources: Sequence[Source],
     attribution: str,
+    origin: tuple[float, float] | None = None,
 ) -> Bundle:
     """Quantize a square elevation grid and assemble an in-memory bundle.
 
     ``elevation`` is in meters relative to NAVD88, NaN where there is no data,
-    and must be NaN exactly where ``mask`` is 0.  ``origin_utm`` is computed
-    by projecting the center into ``crs``.  Nothing is written to disk.
+    and must be NaN exactly where ``mask`` is 0.  ``origin`` is the UTM
+    (easting, northing) of the grid center; by default it is the center
+    projected into ``crs``.  Pass it when the grid was snapped to a source
+    grid.  Nothing is written to disk.
     """
     errors: list[str] = []
     if elevation.ndim != 2 or elevation.shape[0] != elevation.shape[1]:
@@ -297,7 +301,7 @@ def build_bundle(
 
     pixels, scale, offset = quantize(elevation)
     valid_pixels = pixels[pixels != HEIGHT_NODATA]
-    easting, northing = project_center(center_lat, center_lon, crs)
+    easting, northing = origin or project_center(center_lat, center_lon, crs)
     manifest = Manifest(
         format_version=FORMAT_VERSION,
         name=name,
@@ -461,10 +465,11 @@ def _validate_manifest(data: dict[str, Any], expected_name: str) -> list[str]:
             errors.append("origin_utm: easting and northing must be numbers")
         elif center_ok and crs_ok and _is_number(mpp) and mpp > 0:
             pe, pn = project_center(data["center"]["lat"], data["center"]["lon"], data["crs"])
-            dist = math.hypot(e - pe, n - pn)
-            if dist > mpp / 2:
+            # Per axis, so a grid snapped to a source grid always passes.
+            off = max(abs(e - pe), abs(n - pn))
+            if off > mpp / 2 + ORIGIN_EPSILON_M:
                 errors.append(
-                    f"origin_utm: {dist:.2f} m from the projected center "
+                    f"origin_utm: {off:.2f} m from the projected center on one axis "
                     f"(limit half a pixel, {mpp / 2} m)"
                 )
 
