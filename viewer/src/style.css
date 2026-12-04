@@ -115,6 +115,11 @@ body {
   gap: 8px;
 }
 
+#view select {
+  width: 100%;
+  margin: 4px 0 10px;
+}
+
 #view .check {
   justify-content: flex-start;
   align-items: center;

@@ -1,39 +1,24 @@
 import * as THREE from 'three';
 
 import { loadArena, loadIndex } from './bundle/load';
-import type { Arena, IndexEntry } from './bundle/types';
+import type { Arena } from './bundle/types';
 import { FirstPersonController } from './player/controller';
 import { type Ground, PlayerPhysics } from './player/physics';
 import { Heightfield } from './terrain/heightfield';
 import { displayHeight } from './terrain/heightRule';
 import { Terrain } from './terrain/mesh';
+import { chooseEntry, mountArenaPicker } from './ui/arenaPicker';
 import { Hud } from './ui/hud';
 import { TideSlider } from './ui/tideSlider';
 import { ViewControls } from './ui/viewControls';
 
 const ARENAS_ROOT = 'arenas';
-const ARENA_NAME = /^[A-Za-z0-9_-]+$/;
 const HUD_INTERVAL_MS = 100;
 
 function element<T extends HTMLElement>(selector: string): T {
   const el = document.querySelector<T>(selector);
   if (!el) throw new Error(`missing ${selector}`);
   return el;
-}
-
-async function chooseArena(params: URLSearchParams): Promise<IndexEntry> {
-  const index = await loadIndex(ARENAS_ROOT).catch(() => ({ arenas: [] }));
-  const wanted = params.get('arena');
-  if (wanted !== null) {
-    if (!ARENA_NAME.test(wanted)) throw new Error(`invalid arena name: ${wanted}`);
-    // Development arenas (names starting with _) are not in the index.
-    return (
-      index.arenas.find((a) => a.name === wanted) ?? { name: wanted, title: wanted, path: wanted }
-    );
-  }
-  const first = index.arenas[0];
-  if (!first) throw new Error('no arenas listed in arenas/index.json');
-  return first;
 }
 
 /** Nearest pixel to the center that is underwater at the default tide. */
@@ -60,7 +45,8 @@ function spawnPoint(arena: Arena, hf: Heightfield): { x: number; z: number } {
 async function start(): Promise<void> {
   const status = element<HTMLElement>('#status');
   const params = new URLSearchParams(location.search);
-  const entry = await chooseArena(params);
+  const index = await loadIndex(ARENAS_ROOT).catch(() => ({ arenas: [] }));
+  const entry = chooseEntry(index, params.get('arena'));
   status.textContent = `Loading ${entry.title}…`;
   const arena = await loadArena(
     `${ARENAS_ROOT}/${entry.path}`,
@@ -113,6 +99,7 @@ async function start(): Promise<void> {
   document.addEventListener('keydown', (e) => {
     if (e.code === 'KeyQ' && !e.repeat) viewControls.toggleQualityOverlay();
   });
+  mountArenaPicker(element('#view'), index, entry);
   const hud = new Hud(element('#hud'));
 
   const resize = (): void => {
