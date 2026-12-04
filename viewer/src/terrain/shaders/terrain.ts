@@ -77,18 +77,19 @@ float fbm(vec2 p) {
   return sum;
 }
 
-// Detail relief in meters: sand ripples (~0.8 m wavelength) on flats,
-// lumpy rock on steep ground.
+// Detail relief in meters: patchy sand ripples (~0.8 m wavelength, crests
+// wandering through a domain warp) on flats, lumpy rock on steep ground.
 float detailHeight(vec2 p, float steep) {
-  float warp = valueNoise(p * 0.15) * 6.0;
-  float ripple = sin(dot(p, vec2(0.83, 0.56)) * 7.85 + warp) * 0.025;
+  vec2 q = p + vec2(valueNoise(p * 0.11), valueNoise(p * 0.11 + 31.7)) * 4.0;
+  float patches = smoothstep(0.35, 0.75, valueNoise(p * 0.05 + 7.0));
+  float ripple = sin(dot(q, vec2(0.83, 0.56)) * 7.85) * 0.008 * patches;
   float rock = (fbm(p * 0.9) - 0.5) * 0.35;
   return mix(ripple, rock, steep);
 }
 
 // Bend the normal by the detail relief, fading out with distance.
 vec3 detailNormal(vec3 n, vec2 p, float steep, float dist) {
-  float fade = detailStrength * (1.0 - smoothstep(20.0, 90.0, dist));
+  float fade = detailStrength * (1.0 - smoothstep(10.0, 45.0, dist));
   if (fade < 0.001) return n;
   const float e = 0.05;
   float h0 = detailHeight(p, steep);
