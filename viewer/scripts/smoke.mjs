@@ -61,13 +61,13 @@ const VIEWS = [
   {
     name: 'hero-slip',
     viewport: { width: 1600, height: 900 },
-    query: 'arena=san-pedro-bay-slips&view=230,-60,2,0,8',
+    query: 'arena=san-pedro-bay-slips&view=0,380,80,0,-24',
     minCoverage: 0.3,
   },
   {
     name: 'hero-newport',
     viewport: { width: 1600, height: 900 },
-    query: 'arena=newport-fort-adams&view=380,380,90,45,-22',
+    query: 'arena=newport-fort-adams&view=450,-150,50,90,-16',
     exaggeration: 3,
     minCoverage: 0.5,
   },
