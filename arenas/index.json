@@ -5,6 +5,18 @@
       "title": "Newport (Fort Adams)",
       "path": "newport-fort-adams",
       "preview": "newport-fort-adams/preview.png"
+    },
+    {
+      "name": "point-judith-harbor-of-refuge",
+      "title": "Point Judith (Harbor of Refuge)",
+      "path": "point-judith-harbor-of-refuge",
+      "preview": "point-judith-harbor-of-refuge/preview.png"
+    },
+    {
+      "name": "san-pedro-bay-slips",
+      "title": "San Pedro Bay (harbor slips)",
+      "path": "san-pedro-bay-slips",
+      "preview": "san-pedro-bay-slips/preview.png"
     }
   ]
 }
