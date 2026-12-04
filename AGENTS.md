@@ -134,9 +134,15 @@ Pixel value `0` is reserved for no data.  Valid data uses 1–65535.  The pipeli
 }
 ```
 
-`origin_utm` is the UTM coordinate of the arena **center** (see Grid conventions for how pixels relate to it).  `center` is NAD83 geographic (EPSG:4269), the same datum as the grid, and `origin_utm` must lie within half a pixel of `center` projected into `crs`.  `crs` must be the NAD83 UTM north zone (EPSG:26901–26923) that contains `center`.  `size_px` is between 2 and 1024.  `tide` must satisfy `mllw < mhhw`, `mllw <= msl <= mhhw`, and `mllw <= default <= mhhw`.  `retrieved` is an ISO date.  The manifest has no keys beyond those shown; `bundle.py` rejects unknown keys.  Tide values are in meters relative to NAVD88.  The example values are placeholders, not real data.
+`origin_utm` is the UTM coordinate of the arena **center** (see Grid conventions for how pixels relate to it).  `center` is NAD83 geographic (EPSG:4269), the same datum as the grid, and `origin_utm` must lie within half a pixel of `center` projected into `crs`, on each axis separately (so a grid snapped to the source tiles always passes).  `crs` must be the NAD83 UTM north zone (EPSG:26901–26923) that contains `center`.  `size_px` is between 2 and 1024.  `tide` must satisfy `mllw < mhhw`, `mllw <= msl <= mhhw`, and `mllw <= default <= mhhw`.  `retrieved` is an ISO date.  The manifest has no keys beyond those shown; `bundle.py` rejects unknown keys.  Tide values are in meters relative to NAVD88.  An arena built with the manual tide override has no station: it records `"station_id": "manual"` and `"station_name": "Manual override (no station)"`, and `msl` defaults to the midpoint of `mllw` and `mhhw` unless given.  The example values are placeholders, not real data.
 
-`arenas/index.json` lists the available arenas (`name`, `title`, `path`, optional `preview`) for the viewer's picker.
+`arenas/index.json` lists the available arenas for the viewer's picker:
+
+```json
+{ "arenas": [{ "name": "newport-fort-adams", "title": "Newport (Fort Adams)", "path": "newport-fort-adams", "preview": "newport-fort-adams/preview.png" }] }
+```
+
+`path` and `preview` are relative to the `arenas/` directory; `preview` is present only when the bundle has one.  Arenas whose names start with `_` (such as `_synthetic`) are for development and are left out unless `arena index --include-dev` is used.
 
 ## The display-height rule (critical)
 

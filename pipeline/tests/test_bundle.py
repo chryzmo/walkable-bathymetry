@@ -181,6 +181,34 @@ def test_pixel_center_formula_odd_size_hits_origin() -> None:
     assert pixel_center_utm(m, 2, 2) == pytest.approx((m.origin_easting, m.origin_northing))
 
 
+def test_origin_override_within_half_pixel_per_axis(tmp_path: Path) -> None:
+    e, n = project_center(LAT, LON, CRS)
+    # 1 m off on both axes: 1.41 m diagonally, but within half a 2 m pixel per axis.
+    b = build_bundle(
+        name="test-arena",
+        title="t",
+        center_lat=LAT,
+        center_lon=LON,
+        crs=CRS,
+        meters_per_pixel=2.0,
+        elevation=_elevation(),
+        mask=np.ones((8, 8), dtype=np.uint8),
+        tide=TIDE,
+        sources=SOURCES,
+        attribution="a",
+        origin=(e + 1.0, n - 1.0),
+    )
+    assert b.manifest.origin_easting == e + 1.0
+    write_bundle(b, tmp_path / "test-arena")
+
+
+def test_origin_more_than_half_pixel_off_on_one_axis(written: Path) -> None:
+    _edit_manifest(
+        written, lambda d: d["origin_utm"].update(northing=d["origin_utm"]["northing"] + 1.1)
+    )
+    assert any("origin_utm" in e for e in validate_bundle(written))
+
+
 # --- write / read ---------------------------------------------------------
 
 

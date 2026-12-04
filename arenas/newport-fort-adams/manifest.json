@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "name": "newport-fort-adams",
+  "title": "Newport (Fort Adams)",
+  "center": {
+    "lat": 41.48,
+    "lon": -71.335
+  },
+  "crs": "EPSG:26919",
+  "origin_utm": {
+    "easting": 305046.0,
+    "northing": 4594674.0
+  },
+  "size_px": 250,
+  "meters_per_pixel": 4.0,
+  "height_scale": 0.0006683553749871697,
+  "height_offset": -25.780669042020495,
+  "elevation_range_m": {
+    "min": -25.780000686645508,
+    "max": 18.020000457763675
+  },
+  "tide": {
+    "station_id": "8452660",
+    "station_name": "Newport",
+    "mllw": -0.622,
+    "msl": -0.093,
+    "mhhw": 0.552,
+    "default": -0.093
+  },
+  "sources": [
+    {
+      "dataset": "NOAA BlueTopo",
+      "tiles": [
+        "BlueTopo_BH4ZN5FW_20260922.tiff",
+        "BlueTopo_BH4ZN5FX_20260826.tiff"
+      ],
+      "retrieved": "2026-12-03"
+    }
+  ],
+  "attribution": "Bathymetry: NOAA Office of Coast Survey, BlueTopo (CC0). Tide datums: NOAA CO-OPS."
+}
