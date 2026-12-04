@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Build walkable arena bundles from NOAA BlueTopo bathymetry."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = [
     "numpy",
     "pillow",
