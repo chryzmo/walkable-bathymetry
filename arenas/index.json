@@ -1,0 +1,10 @@
+{
+  "arenas": [
+    {
+      "name": "newport-fort-adams",
+      "title": "Newport (Fort Adams)",
+      "path": "newport-fort-adams",
+      "preview": "newport-fort-adams/preview.png"
+    }
+  ]
+}
