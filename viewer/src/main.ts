@@ -120,10 +120,12 @@ async function start(): Promise<void> {
 
   status.hidden = true;
   overlay.hidden = false;
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
+  timer.connect(document); // a hidden tab gives zero delta instead of a jump
   let lastHud = -Infinity;
   renderer.setAnimationLoop((time: number) => {
-    controller.update(clock.getDelta());
+    timer.update(time);
+    controller.update(timer.getDelta());
     if (time - lastHud > HUD_INTERVAL_MS) {
       lastHud = time;
       hud.update(manifest, heightfield, {
