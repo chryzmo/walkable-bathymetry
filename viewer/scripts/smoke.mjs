@@ -29,9 +29,20 @@ const VIEWS = [
     minCoverage: 0.5,
   },
   {
-    name: 'newport-low',
-    query: 'arena=newport-fort-adams&view=-150,150,4,-45,-8',
+    name: 'newport-channel',
+    query: 'arena=newport-fort-adams&view=250,-150,3,90,-12',
     minCoverage: 0.1,
+  },
+  {
+    name: 'newport-closeup',
+    query: 'arena=newport-fort-adams&view=0,0,0,30,-35',
+    minCoverage: 0.3,
+  },
+  {
+    name: 'newport-exaggerated',
+    query: 'arena=newport-fort-adams&view=0,470,120,0,-30',
+    exaggeration: 4,
+    minCoverage: 0.5,
   },
   { name: 'synthetic-walk', query: 'arena=_synthetic', minCoverage: 0.1 },
   {
@@ -93,6 +104,12 @@ async function checkView(browser, view) {
     undefined,
     { timeout: 60000 },
   );
+  if (view.exaggeration !== undefined) {
+    await page.locator('#exaggeration-input').evaluate((input, value) => {
+      input.value = String(value);
+      input.dispatchEvent(new Event('input'));
+    }, view.exaggeration);
+  }
   await page.waitForTimeout(SETTLE_MS);
   const status = await page.locator('#status').textContent();
   writeFileSync(join(OUT, `${view.name}.png`), await page.screenshot());
