@@ -142,7 +142,7 @@ docs/       Data notes, plans and images
 
 - **US waters only.**  BlueTopo covers US coastal and Great Lakes waters.
 - **Resolution:** most BlueTopo tiles are 4 m, so the ground is smooth rather than detailed up close.
-- **Desktop browsers with WebGL2.**  Mobile and touch aren't supported.
+- **Browsers with WebGL2.**  Built for desktop with mouse and keyboard.  Phones and tablets work with touch controls (left thumb moves, right thumb looks), but large arenas may run slowly on older phones.
 - **No water.**  The scene is always drained; there is no underwater rendering.
 - **Small arenas:** each arena is a fixed square of up to about 2 km.
 

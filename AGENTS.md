@@ -16,7 +16,7 @@ It is a personal project and a public portfolio piece.  Code quality, a clear RE
 - **Arena-based.**  Each scene is a fixed square "arena", 1 km × 1 km by default, centered on a lat/lon.  There is no streaming or LOD in v1.
 - **Flat shelf border.**  Anything that is dry at the current tide (or has no data) renders as a flat, visually distinct shelf just above the tide line.  The focus is the bottom, not the land.
 - **Tide slider.**  The waterline is a runtime value, not baked in.  Its range comes from the nearest NOAA tide station's datums.
-- **Browser only, desktop first.**  Three.js on WebGL2, pointer-lock controls.  It must run acceptably on a laptop iGPU.  Mobile is out of scope.
+- **Browser only, desktop first.**  Three.js on WebGL2, pointer-lock controls.  It must run acceptably on a laptop iGPU.  Phones and tablets are supported on a best-effort basis through touch controls (added 2026-12-09): they must work, but desktop sets the performance budget and the design.
 
 ## Architecture
 
@@ -253,6 +253,7 @@ npm test           # vitest
 - Pointer-lock first-person controls: WASD, mouse look, Shift to sprint, Space to jump.
 - Gravity, a maximum walkable slope (default 45°), and step-up of about 0.4 m.
 - A noclip fly toggle (default `F`) for debugging and screenshots.
+- Touch (`player/touch.ts`): a floating joystick on the left half of the scene (drag past the ring to sprint), drag to look on the right half, and Jump/Up, Down and Fly buttons.  It feeds the same `MoveInput` as the keyboard, so physics doesn't know which is in use.  Touch never requests pointer lock.  On coarse pointers `body.touch` switches to a compact layout with the tide and view panels behind a Settings button.
 - Ground height comes from the shared display-height rule.
 
 ### UI
@@ -282,7 +283,7 @@ Work in milestone order.  Don't start viewer features that depend on bundle fiel
 
 ## Out of scope for v1
 
-Global data (GEBCO), underwater rendering, streaming/LOD, arenas over about 2 km, a backend service, on-demand arena builds from the browser, mobile and touch, VR.  Note good ideas in `docs/ideas.md` instead of building them.
+Global data (GEBCO), underwater rendering, streaming/LOD, arenas over about 2 km, a backend service, on-demand arena builds from the browser, a mobile-specific design or performance tier, VR.  Note good ideas in `docs/ideas.md` instead of building them.
 
 ## Working agreements for agents
 

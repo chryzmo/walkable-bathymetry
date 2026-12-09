@@ -4,6 +4,7 @@ import { loadArena, loadIndex } from './bundle/load';
 import type { Arena } from './bundle/types';
 import { FirstPersonController } from './player/controller';
 import { type Ground, PlayerPhysics } from './player/physics';
+import { TouchControls } from './player/touch';
 import { Heightfield } from './terrain/heightfield';
 import { displayHeight } from './terrain/heightRule';
 import { HORIZON_COLOR } from './scene/lighting';
@@ -17,6 +18,9 @@ import { ViewControls } from './ui/viewControls';
 
 const ARENAS_ROOT = 'arenas';
 const HUD_INTERVAL_MS = 100;
+// Phones report a devicePixelRatio of 3; shading that many pixels costs more
+// than the sharpness is worth on a small screen.
+const MAX_PIXEL_RATIO = { mouse: 2, touch: 1.5 };
 
 function element<T extends HTMLElement>(selector: string): T {
   const el = document.querySelector<T>(selector);
@@ -46,6 +50,8 @@ function spawnPoint(arena: Arena, hf: Heightfield): { x: number; z: number } {
 }
 
 async function start(): Promise<void> {
+  const touchFirst = matchMedia('(pointer: coarse)').matches;
+  document.body.classList.toggle('touch', touchFirst);
   const status = element<HTMLElement>('#status');
   const params = new URLSearchParams(location.search);
   const index = await loadIndex(ARENAS_ROOT).catch(() => ({ arenas: [] }));
@@ -61,7 +67,9 @@ async function start(): Promise<void> {
 
   const canvas = element<HTMLCanvasElement>('#scene');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO[touchFirst ? 'touch' : 'mouse']),
+  );
   const scene = new THREE.Scene();
   scene.background = HORIZON_COLOR;
   scene.add(createSky());
@@ -82,9 +90,25 @@ async function start(): Promise<void> {
   physics.spawn(spawn.x, spawn.z);
 
   const overlay = element<HTMLElement>('#overlay');
-  const controller = new FirstPersonController(physics, camera, canvas, (locked) => {
-    overlay.hidden = locked;
+  const touch = new TouchControls(canvas, element('#touch'), {
+    onActivate: () => {
+      document.body.classList.add('touch');
+      overlay.hidden = true;
+    },
+    onToggleFly: () => physics.toggleFlying(),
   });
+  element('#settings-toggle').addEventListener('click', () => {
+    document.body.classList.toggle('settings-open');
+  });
+  const controller = new FirstPersonController(
+    physics,
+    camera,
+    canvas,
+    (locked) => {
+      overlay.hidden = locked;
+    },
+    touch,
+  );
   applyDebugView(params, controller);
 
   new TideSlider(element('#tide'), manifest.tide, (tide) => {

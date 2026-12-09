@@ -72,6 +72,13 @@ export class Hud {
     this.fields.elevation.textContent = d.elevation;
     this.fields.position.textContent = d.position;
     this.fields.quality.textContent = d.quality;
-    this.fields.mode.textContent = state.flying ? 'Flying (F to walk)' : 'Walking (F to fly)';
+    const mode = state.flying ? 'Flying' : 'Walking';
+    // The F key means nothing on a phone; the touch layout has a Fly button.
+    const hint = document.body.classList.contains('touch')
+      ? ''
+      : state.flying
+        ? ' (F to walk)'
+        : ' (F to fly)';
+    this.fields.mode.textContent = mode + hint;
   }
 }
