@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 
 import { type MoveInput, PlayerPhysics } from './physics';
+import type { TouchControls } from './touch';
 
 const MOUSE_SENSITIVITY = 0.0022; // radians per pixel
 const MAX_PITCH = Math.PI / 2 - 0.01;
@@ -9,6 +10,7 @@ const MAX_DT = 0.1; // seconds; avoids tunnelling after a stall
 /**
  * Pointer-lock first-person controls: WASD to move, mouse to look, Shift to
  * sprint, Space to jump (fly up in noclip), C to fly down, F to toggle noclip.
+ * Touch input, when given, is added to the keyboard's.
  */
 export class FirstPersonController {
   yaw = 0;
@@ -22,9 +24,17 @@ export class FirstPersonController {
     private readonly camera: THREE.PerspectiveCamera,
     private readonly element: HTMLElement,
     private readonly onLockChange: (locked: boolean) => void = () => undefined,
+    private readonly touch: TouchControls | null = null,
   ) {
     const signal = this.abort.signal;
-    element.addEventListener('click', () => void element.requestPointerLock(), { signal });
+    element.addEventListener(
+      'pointerdown',
+      (e) => {
+        // Phones have no pointer lock; TouchControls handles touch pointers.
+        if (e.pointerType !== 'touch' && !this.locked) void element.requestPointerLock();
+      },
+      { signal },
+    );
     document.addEventListener(
       'pointerlockchange',
       () => {
@@ -71,10 +81,26 @@ export class FirstPersonController {
       jump: this.jumpQueued,
     };
     this.jumpQueued = false;
-    return input;
+    if (!this.touch?.active) return input;
+    const t = this.touch.read(this.physics.flying);
+    const clamp = (v: number): number => Math.max(-1, Math.min(1, v));
+    return {
+      forward: clamp(input.forward + t.forward),
+      right: clamp(input.right + t.right),
+      up: clamp(input.up + t.up),
+      sprint: input.sprint || t.sprint,
+      jump: input.jump || t.jump,
+    };
   }
 
   update(dt: number): void {
+    if (this.touch) {
+      // Touch look accumulates in TouchControls; fold it in here.
+      this.yaw += this.touch.yaw;
+      this.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitch + this.touch.pitch));
+      this.touch.yaw = 0;
+      this.touch.pitch = 0;
+    }
     this.physics.step(this.input(), this.yaw, this.pitch, Math.min(dt, MAX_DT));
     this.camera.position.set(this.physics.x, this.physics.eyeY, this.physics.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');

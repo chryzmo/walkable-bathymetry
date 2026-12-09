@@ -10,11 +10,17 @@
     <canvas id="scene"></canvas>
     <div id="status" class="panel">Loading…</div>
     <div id="overlay" hidden>
-      <div class="panel">
+      <div class="panel mouse-hint">
         <strong>Click to walk</strong>
         <p>
           WASD move · mouse look · Shift sprint · Space jump · F fly (Space/C up/down) · Q
           interpolated bottom · Esc release
+        </p>
+      </div>
+      <div class="panel touch-hint">
+        <strong>Tap to walk</strong>
+        <p>
+          Left thumb moves (drag far to sprint) · right thumb looks · Settings for tide and display
         </p>
       </div>
     </div>
@@ -22,6 +28,8 @@
     <canvas id="minimap" hidden></canvas>
     <div id="tide" class="panel"></div>
     <div id="view" class="panel"></div>
+    <div id="touch" hidden></div>
+    <button id="settings-toggle" type="button">Settings</button>
     <div id="attribution">Bathymetry: NOAA Office of Coast Survey, BlueTopo (CC0).</div>
     <script type="module" src="./src/main.ts"></script>
   </body>
