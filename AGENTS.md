@@ -274,10 +274,10 @@ npm test           # vitest
 ## Milestones
 
 - **M0 — Data spike.**  Fetch BlueTopo for the Point Judith Pond pilot and inspect it in QGIS/`gdalinfo`.  Record the native resolution, nodata patterns, coverage flag behavior, and nearest tide station datums in `docs/m0-findings.md`.  *Done when:* findings are written down, and meter-scale coverage is confirmed or the pilot area is changed.  **Done (2026-12-03):** Point Judith Pond had no survey data, so the pilot moved to Newport (Fort Adams), 41.480, −71.335, at BlueTopo's native 4 m.
-- **M1 — Arena builder.**  The `arena build` command produces a validated bundle for the pilot.  Tests cover quantization, mask classification, the hole-filling limits, and bundle validation.
-- **M2 — Viewer MVP.**  Load the bundle, render the mesh with depth color, contours and shelf, walk the bottom, work the tide slider, and show diorama walls and the HUD.
-- **M3 — Polish.**  Quality overlay, minimap, exaggeration slider, detail textures, arena picker, lighting pass.
-- **M4 — Portfolio.**  3–4 curated arenas committed, GitHub Pages deploy via Actions, and a README with a hero GIF, an architecture diagram, a summary of the bundle format, and attribution.
+- **M1 — Arena builder.**  The `arena build` command produces a validated bundle for the pilot.  Tests cover quantization, mask classification, the hole-filling limits, and bundle validation.  **Done (2026-12-03).**
+- **M2 — Viewer MVP.**  Load the bundle, render the mesh with depth color, contours and shelf, walk the bottom, work the tide slider, and show diorama walls and the HUD.  **Done (2026-12-03).**
+- **M3 — Polish.**  Quality overlay, minimap, exaggeration slider, detail textures, arena picker, lighting pass.  **Done (2026-12-04):** detail is procedural (no texture assets) and behind a toggle.
+- **M4 — Portfolio.**  3–4 curated arenas committed, GitHub Pages deploy via Actions, and a README with a hero GIF, an architecture diagram, a summary of the bundle format, and attribution.  **Done (2026-12-04)**, with one change: the README uses a still hero image (`docs/hero.jpg`, from the CI smoke test), not a GIF.  A GIF needs a scripted camera path; see `docs/ideas.md`.
 
 Work in milestone order.  Don't start viewer features that depend on bundle fields the pipeline doesn't produce yet.  Use a hand-made synthetic bundle (`arenas/_synthetic/`) to develop the viewer in parallel.
 
